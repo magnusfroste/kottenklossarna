@@ -244,7 +244,7 @@
 
   function nyUppgift() {
     S.p = uppgift(S.niva);
-    S.klar = false; S.felförsök = 0; S.visaRätt = false;
+    S.klar = false; S.felförsök = 0; S.visaRätt = false; S.tur = (S.tur || 0) + 1;
     ritaScen(); ritaPrickar();
     sag(S.p.fraga);
     startIdle();
@@ -263,9 +263,14 @@
       setTimeout(function () { ljud(1040, 0.18, "sine"); }, 260);
       sag("Rätt! Det är " + p.namn + ". " + p.text);
       kottenByt("firar");
+      /* vidare först när rösten har läst klart – och bara om barnet är kvar på samma uppgift */
+      var tur = S.tur;
       setTimeout(function () {
-        kottenByt("glad");
-        if (S.item >= RUNDA) rundaKlar(); else nyUppgift();
+        window.__rostNar(function () {
+          if (tur !== S.tur || S.skärm !== "spel") return;
+          kottenByt("glad");
+          if (S.item >= RUNDA) rundaKlar(); else nyUppgift();
+        });
       }, 2200);
     } else {
       S.felförsök++;
@@ -281,10 +286,14 @@
         ritaScen();
         sag("Den som lyser är " + p.namn + ". " + p.text);
         kottenByt("tanker");
+        var tur2 = S.tur;
         setTimeout(function () {
-          S.item++;
-          kottenByt("glad");
-          if (S.item >= RUNDA) rundaKlar(); else nyUppgift();
+          window.__rostNar(function () {
+            if (tur2 !== S.tur || S.skärm !== "spel") return;
+            S.item++;
+            kottenByt("glad");
+            if (S.item >= RUNDA) rundaKlar(); else nyUppgift();
+          });
         }, 2600);
       } else {
         startIdle();
